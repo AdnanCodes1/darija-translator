@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DarijaTranslator — Deployment Diagram</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .diagram-paper {
+      background-color: #ffffff;
+      background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .deploy-node {
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .deploy-node:hover rect.artifact-bg {
+      fill: #fff3c4;
+      stroke: #1d4ed8;
+      stroke-width: 1.8;
+    }
+    .rel-group {
+      transition: opacity 0.15s ease;
+    }
+    .dimmed {
+      opacity: 0.16;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4">
+  <div class="max-w-7xl mx-auto space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-[var(--card)] border border-[var(--border)] rounded-lg px-4 py-2.5">
+      <h1 class="text-sm font-semibold truncate">DarijaTranslator — Deployment Diagram</h1>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <button id="zoomOutBtn" class="px-2.5 py-1 rounded border border-[var(--border)] hover:bg-[var(--content)] transition">-</button>
+        <span id="zoomLabel" class="font-mono tabular-nums px-1.5 text-[var(--muted-foreground)]">100%</span>
+        <button id="zoomInBtn" class="px-2.5 py-1 rounded border border-[var(--border)] hover:bg-[var(--content)] transition">+</button>
+        <button id="resetBtn" class="px-2.5 py-1 rounded border border-[var(--border)] hover:bg-[var(--content)] transition">Reset</button>
+      </div>
+    </div>
+
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 overflow-auto">
+      <div class="diagram-paper rounded border border-gray-200 overflow-auto">
+        <svg id="umlSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 920" class="w-full h-auto block select-none" style="min-width: 980px; font-family: 'Segoe UI', Arial, sans-serif;">
+          <defs>
+            <marker id="arrowOpen" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+              <path d="M 1 2 L 10 6 L 1 10" fill="none" stroke="#333333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </marker>
+            <marker id="arrowDep" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+              <path d="M 1 2 L 10 6 L 1 10" fill="none" stroke="#4b5563" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+            </marker>
+          </defs>
+
+          <!-- ========================================== -->
+          <!-- NODE 1: CLIENT WORKSTATION (CHROME MV3)    -->
+          <!-- ========================================== -->
+          <g id="clientDeviceNode">
+            <!-- 3D Top Face -->
+            <polygon points="30,45 48,27 658,27 640,45" fill="#f3f4f6" stroke="#333333" stroke-width="1.5" />
+            <!-- 3D Right Face -->
+            <polygon points="640,45 658,27 658,867 640,885" fill="#e5e7eb" stroke="#333333" stroke-width="1.5" />
+            <!-- Front Face -->
+            <rect x="30" y="45" width="610" height="840" fill="#ffffff" fill-opacity="0.92" stroke="#333333" stroke-width="1.5" />
+            <text x="335" y="68" text-anchor="middle" font-size="12" fill="#4b5563">«device»</text>
+            <text x="335" y="86" text-anchor="middle" font-size="14" font-weight="700" fill="#111827">Client Workstation</text>
+
+            <!-- Execution Environment: Google Chrome Browser -->
+            <polygon points="55,115 69,101 629,101 615,115" fill="#f9fafb" stroke="#4b5563" stroke-width="1.3" />
+            <polygon points="615,115 629,101 629,846 615,860" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.3" />
+            <rect x="55" y="115" width="560" height="745" fill="#ffffff" stroke="#4b5563" stroke-width="1.3" />
+            <text x="335" y="136" text-anchor="middle" font-size="12" fill="#4b5563">«execution environment»</text>
+            <text x="335" y="153" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">Google Chrome Browser (Manifest V3)</text>
+
+            <!-- Active Web Tab -->
+            <rect x="80" y="175" width="510" height="125" fill="#f9fafb" stroke="#6b7280" stroke-width="1.2" />
+            <text x="335" y="195" text-anchor="middle" font-size="12" fill="#4b5563">«execution environment» Active Web Tab (http://*/*, https://*/*)</text>
+
+            <g class="deploy-node" data-id="selectionJs">
+              <rect class="artifact-bg" x="105" y="210" width="460" height="72" fill="#FFFCEB" stroke="#333333" stroke-width="1.3" />
+              <text x="335" y="230" text-anchor="middle" font-size="12" fill="#4b5563">«artifact»</text>
+              <text x="335" y="248" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">content/selection.js</text>
+              <text x="335" y="266" text-anchor="middle" font-size="12" fill="#374151">Captures text selection &amp; emits SELECTION_CHANGED</text>
+            </g>
+
+            <!-- Extension Background + Storage -->
+            <rect x="80" y="325" width="510" height="225" fill="#f9fafb" stroke="#6b7280" stroke-width="1.2" />
+            <text x="335" y="345" text-anchor="middle" font-size="12" fill="#4b5563">«execution environment» Extension Service Worker &amp; Storage (manifest.json)</text>
+
+            <g class="deploy-node" data-id="backgroundJs">
+              <rect class="artifact-bg" x="105" y="360" width="460" height="82" fill="#FFFCEB" stroke="#333333" stroke-width="1.3" />
+              <text x="335" y="380" text-anchor="middle" font-size="12" fill="#4b5563">«artifact»</text>
+              <text x="335" y="398" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">background/background.js</text>
+              <text x="335" y="416" text-anchor="middle" font-size="12" fill="#374151">chrome.contextMenus ("Translate to Darija") + chrome.sidePanel.open()</text>
+              <text x="335" y="432" text-anchor="middle" font-size="12" fill="#4b5563">Permissions: contextMenus, sidePanel, storage, clipboardWrite</text>
+            </g>
+
+            <g class="deploy-node" data-id="chromeStorage">
+              <rect class="artifact-bg" x="165" y="472" width="340" height="60" fill="#FFFCEB" stroke="#333333" stroke-width="1.3" />
+              <text x="335" y="492" text-anchor="middle" font-size="12" fill="#4b5563">«storage»</text>
+              <text x="335" y="510" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">chrome.storage.local</text>
+              <text x="335" y="525" text-anchor="middle" font-size="12" fill="#374151">pendingSelection &amp; JWT Token</text>
+            </g>
+
+            <!-- Chrome Side Panel -->
+            <rect x="80" y="575" width="510" height="260" fill="#f9fafb" stroke="#6b7280" stroke-width="1.2" />
+            <text x="335" y="595" text-anchor="middle" font-size="12" fill="#4b5563">«execution environment» chrome.sidePanel API</text>
+
+            <g class="deploy-node" data-id="sidepanelUi">
+              <rect class="artifact-bg" x="105" y="612" width="460" height="82" fill="#FFFCEB" stroke="#333333" stroke-width="1.3" />
+              <text x="335" y="632" text-anchor="middle" font-size="12" fill="#4b5563">«artifact»</text>
+              <text x="335" y="650" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">sidepanel/sidepanel.html / .js / .css</text>
+              <text x="335" y="668" text-anchor="middle" font-size="12" fill="#374151">Auto-pastes selected text &amp; displays Latin + Arabic Darija</text>
+              <text x="335" y="684" text-anchor="middle" font-size="12" fill="#4b5563">Hosted alongside webpage in browser side panel</text>
+            </g>
+
+            <g class="deploy-node" data-id="apiScripts">
+              <rect class="artifact-bg" x="105" y="725" width="460" height="86" fill="#FFFCEB" stroke="#333333" stroke-width="1.3" />
+              <text x="335" y="745" text-anchor="middle" font-size="12" fill="#4b5563">«artifact»</text>
+              <text x="335" y="763" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">scripts/api.js, auth.js, translation.js, storage.js</text>
+              <text x="335" y="781" text-anchor="middle" font-size="12" fill="#374151">fetch() REST client with Authorization: Bearer &lt;JWT&gt;</text>
+              <text x="335" y="797" text-anchor="middle" font-size="12" fill="#4b5563">host_permissions: http://localhost:8080/*</text>
+            </g>
+          </g>
+
+          <!-- ========================================== -->
+          <!-- NODE 2: APPLICATION SERVER (SPRING BOOT)   -->
+          <!-- ========================================== -->
+          <g id="serverDeviceNode">
+            <polygon points="840,45 858,27 1528,27 1510,45" fill="#f3f4f6" stroke="#333333" stroke-width="1.5" />
+            <polygon points="1510,45 1528,27 1528,597 1510,615" fill="#e5e7eb" stroke="#333333" stroke-width="1.5" />
+            <rect x="840" y="45" width="670" height="570" fill="#ffffff" fill-opacity="0.92" stroke="#333333" stroke-width="1.5" />
+            <text x="1175" y="68" text-anchor="middle" font-size="12" fill="#4b5563">«device»</text>
+            <text x="1175" y="86" text-anchor="middle" font-size="14" font-weight="700" fill="#111827">Application Server (localhost:8080)</text>
+
+            <!-- Execution Environment: JVM / Embedded Tomcat -->
+            <polygon points="865,115 879,101 1499,101 1485,115" fill="#f9fafb" stroke="#4b5563" stroke-width="1.3" />
+            <polygon points="1485,115 1499,101 1499,431 1485,445" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.3" />
+            <rect x="865" y="115" width="620" height="330" fill="#ffffff" stroke="#4b5563" stroke-width="1.3" />
+            <text x="1175" y="136" text-anchor="middle" font-size="12" fill="#4b5563">«execution environment»</text>
+            <text x="1175" y="153" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">JVM / Embedded Tomcat (Spring Boot)</text>
+
+            <g class="deploy-node" data-id="springSecurity">
+              <rect class="artifact-bg" x="890" y="175" width="275" height="96" fill="#FFFCEB" stroke="#333333" stroke-width="1.3" />
+              <text x="1027" y="195" text-anchor="middle" font-size="12" fill="#4b5563">«component»</text>
+              <text x="1027" y="213" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">Security &amp; JWT Filter</text>
+              <text x="1027" y="232" text-anchor="middle" font-size="12" fill="#374151">SecurityConfig, JwtUtils</text>
+              <text x="1027" y="248" text-anchor="middle" font-size="12" fill="#374151">JwtAuthenticationFilter</text>
+            </g>
+
+            <g class="deploy-node" data-id="springControllers">
+              <rect class="artifact-bg" x="1185" y="175" width="275" height="96" fill="#FFFCEB" stroke="#333333" stroke-width="1.3" />
+              <text x="1322" y="195" text-anchor="middle" font-size="12" fill="#4b5563">«component»</text>
+              <text x="1322" y="213" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">REST Controllers</text>
+              <text x="1322" y="232" text-anchor="middle" font-size="12" fill="#374151">/api/auth/login, /register</text>
+              <text x="1322" y="248" text-anchor="middle" font-size="12" fill="#374151">/api/translate (POST)</text>
+            </g>
+
+            <g class="deploy-node" data-id="springData">
+              <rect class="artifact-bg" x="890" y="315" width="275" height="96" fill="#FFFCEB" stroke="#333333" stroke-width="1.3" />
+              <text x="1027" y="335" text-anchor="middle" font-size="12" fill="#4b5563">«component»</text>
+              <text x="1027" y="353" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">JPA Persistence Layer</text>
+              <text x="1027" y="372" text-anchor="middle" font-size="12" fill="#374151">UserRepository, UserEntity</text>
+              <text x="1027" y="388" text-anchor="middle" font-size="12" fill="#374151">DataInitializer</text>
+            </g>
+
+            <g class="deploy-node" data-id="springServices">
+              <rect class="artifact-bg" x="1185" y="315" width="275" height="96" fill="#FFFCEB" stroke="#333333" stroke-width="1.3" />
+              <text x="1322" y="335" text-anchor="middle" font-size="12" fill="#4b5563">«component»</text>
+              <text x="1322" y="353" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">Business Services</text>
+              <text x="1322" y="372" text-anchor="middle" font-size="12" fill="#374151">AuthService, GeminiService</text>
+              <text x="1322" y="388" text-anchor="middle" font-size="12" fill="#374151">GeminiConfig (GenAI Client)</text>
+            </g>
+
+            <!-- H2 Database Node inside Server -->
+            <g class="deploy-node" data-id="h2Database">
+              <rect class="artifact-bg" x="890" y="495" width="570" height="88" fill="#FFFCEB" stroke="#333333" stroke-width="1.4" />
+              <text x="1175" y="516" text-anchor="middle" font-size="12" fill="#4b5563">«database»</text>
+              <text x="1175" y="535" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">H2 Embedded File Database (./data/darijadb.mv.db)</text>
+              <text x="1175" y="555" text-anchor="middle" font-size="12" fill="#374151">jdbc:h2:file:./data/darijadb;MODE=MySQL &nbsp;|&nbsp; Web Console: /h2-console</text>
+            </g>
+          </g>
+
+          <!-- ========================================== -->
+          <!-- NODE 3: EXTERNAL CLOUD (GOOGLE GEMINI API) -->
+          <!-- ========================================== -->
+          <g id="cloudDeviceNode">
+            <polygon points="840,705 858,687 1528,687 1510,705" fill="#f3f4f6" stroke="#333333" stroke-width="1.5" />
+            <polygon points="1510,705 1528,687 1528,867 1510,885" fill="#e5e7eb" stroke="#333333" stroke-width="1.5" />
+            <rect x="840" y="705" width="670" height="180" fill="#ffffff" fill-opacity="0.92" stroke="#333333" stroke-width="1.5" />
+            <text x="1175" y="728" text-anchor="middle" font-size="12" fill="#4b5563">«device / cloud»</text>
+            <text x="1175" y="746" text-anchor="middle" font-size="14" font-weight="700" fill="#111827">Google Cloud AI Platform</text>
+
+            <g class="deploy-node" data-id="geminiApi">
+              <rect class="artifact-bg" x="890" y="770" width="570" height="88" fill="#FFFCEB" stroke="#333333" stroke-width="1.4" />
+              <text x="1175" y="791" text-anchor="middle" font-size="12" fill="#4b5563">«external service»</text>
+              <text x="1175" y="810" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">Google Gemini API (gemini-3.6-flash)</text>
+              <text x="1175" y="830" text-anchor="middle" font-size="12" fill="#374151">Generates Moroccan Darija translations (Latin &amp; Arabic scripts)</text>
+            </g>
+          </g>
+
+          <!-- ========================================== -->
+          <!-- COMMUNICATION PATHS & INTERNAL FLOWS       -->
+          <!-- ========================================== -->
+          <g id="connectors">
+            <!-- selection.js -> background.js -->
+            <path class="rel-group" data-rel="selectionJs backgroundJs" d="M 335 282 L 335 360" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#arrowOpen)" />
+            <text class="rel-group" data-rel="selectionJs backgroundJs" x="345" y="318" font-size="12" fill="#374151">chrome.runtime.sendMessage</text>
+
+            <!-- background.js -> chrome.storage.local -->
+            <path class="rel-group" data-rel="backgroundJs chromeStorage" d="M 335 442 L 335 472" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#arrowOpen)" />
+
+            <!-- chrome.storage.local -> sidepanelUi -->
+            <path class="rel-group" data-rel="chromeStorage sidepanelUi" d="M 335 532 L 335 612" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#arrowOpen)" />
+            <text class="rel-group" data-rel="chromeStorage sidepanelUi" x="345" y="566" font-size="12" fill="#374151">auto-copy / paste</text>
+
+            <!-- sidepanelUi -> apiScripts -->
+            <path class="rel-group" data-rel="sidepanelUi apiScripts" d="M 335 694 L 335 725" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#arrowOpen)" />
+
+            <!-- Client (apiScripts) <-> Server (REST Endpoints) -->
+            <path class="rel-group" data-rel="apiScripts springSecurity" d="M 565 768 L 745 768 L 745 223 L 890 223" fill="none" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrowOpen)" />
+            <rect x="652" y="455" width="186" height="58" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2" />
+            <text class="rel-group" data-rel="apiScripts springSecurity" x="745" y="475" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">«HTTP / REST JSON»</text>
+            <text class="rel-group" data-rel="apiScripts springSecurity" x="745" y="492" text-anchor="middle" font-size="12" fill="#1f2937">POST /api/auth/*</text>
+            <text class="rel-group" data-rel="apiScripts springSecurity" x="745" y="507" text-anchor="middle" font-size="12" fill="#1f2937">POST /api/translate</text>
+
+            <!-- Security -> Controllers -->
+            <path class="rel-group" data-rel="springSecurity springControllers" d="M 1165 223 L 1185 223" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#arrowOpen)" />
+
+            <!-- Controllers -> Services -->
+            <path class="rel-group" data-rel="springControllers springServices" d="M 1322 271 L 1322 315" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#arrowOpen)" />
+
+            <!-- Services -> JPA Persistence -->
+            <path class="rel-group" data-rel="springServices springData" d="M 1185 363 L 1165 363" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#arrowOpen)" />
+
+            <!-- JPA Persistence -> H2 Database -->
+            <path class="rel-group" data-rel="springData h2Database" d="M 1027 411 L 1027 495" fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#arrowOpen)" />
+            <text class="rel-group" data-rel="springData h2Database" x="1037" y="473" font-size="12" fill="#374151">«JDBC / Hibernate»</text>
+
+            <!-- Business Services -> Google Gemini API -->
+            <path class="rel-group" data-rel="springServices geminiApi" d="M 1460 363 L 1482 363 L 1482 652 L 1175 652 L 1175 770" fill="none" stroke="#333333" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#arrowDep)" />
+            <rect x="1080" y="636" width="190" height="30" rx="4" fill="#ffffff" stroke="#6b7280" stroke-width="1.1" />
+            <text class="rel-group" data-rel="springServices geminiApi" x="1175" y="655" text-anchor="middle" font-size="12" font-weight="600" fill="#374151">«HTTPS / Google GenAI SDK»</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const svg = document.getElementById("umlSvg");
+    const zoomLabel = document.getElementById("zoomLabel");
+    let scale = 1;
+
+    function updateZoom() {
+      svg.style.width = `${scale * 100}%`;
+      zoomLabel.textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    document.getElementById("zoomInBtn").addEventListener("click", () => {
+      scale = Math.min(2, +(scale + 0.15).toFixed(2));
+      updateZoom();
+    });
+
+    document.getElementById("zoomOutBtn").addEventListener("click", () => {
+      scale = Math.max(0.6, +(scale - 0.15).toFixed(2));
+      updateZoom();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      scale = 1;
+      updateZoom();
+      clearHighlight();
+    });
+
+    let activeId = null;
+    const nodes = document.querySelectorAll(".deploy-node");
+    const rels = document.querySelectorAll(".rel-group");
+
+    function clearHighlight() {
+      activeId = null;
+      nodes.forEach(n => n.classList.remove("dimmed"));
+      rels.forEach(r => r.classList.remove("dimmed"));
+    }
+
+    function highlightNode(id) {
+      if (activeId === id) {
+        clearHighlight();
+        return;
+      }
+      activeId = id;
+      const connected = new Set([id]);
+      rels.forEach(r => {
+        const pair = (r.dataset.rel || "").split(" ");
+        if (pair.includes(id)) {
+          r.classList.remove("dimmed");
+          pair.forEach(p => connected.add(p));
+        } else {
+          r.classList.add("dimmed");
+        }
+      });
+      nodes.forEach(n => {
+        if (connected.has(n.dataset.id)) {
+          n.classList.remove("dimmed");
+        } else {
+          n.classList.add("dimmed");
+        }
+      });
+    }
+
+    nodes.forEach(node => {
+      node.addEventListener("click", e => {
+        e.stopPropagation();
+        highlightNode(node.dataset.id);
+      });
+    });
+
+    svg.addEventListener("click", clearHighlight);
+  </script>
+</body>
+</html>

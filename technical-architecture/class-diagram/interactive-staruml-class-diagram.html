@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DarijaTranslator — Class Diagram</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .diagram-paper {
+      background-color: #ffffff;
+      background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .class-box {
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .class-box:hover rect.bg {
+      fill: #fff3c4;
+      stroke: #1d4ed8;
+      stroke-width: 2;
+    }
+    .rel-group {
+      transition: opacity 0.15s ease;
+    }
+    .dimmed {
+      opacity: 0.14;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4">
+  <div class="max-w-7xl mx-auto space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-[var(--card)] border border-[var(--border)] rounded-lg px-4 py-2.5">
+      <h1 class="text-sm font-semibold truncate">DarijaTranslator — Class Diagram</h1>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <button id="toggleDtoBtn" class="px-2.5 py-1 rounded border border-[var(--border)] hover:bg-[var(--content)] transition">
+          Hide DTO Links
+        </button>
+        <button id="togglePackagesBtn" class="px-2.5 py-1 rounded border border-[var(--border)] hover:bg-[var(--content)] transition">
+          Hide Packages
+        </button>
+        <button id="zoomOutBtn" class="px-2.5 py-1 rounded border border-[var(--border)] hover:bg-[var(--content)] transition">-</button>
+        <span id="zoomLabel" class="font-mono tabular-nums px-1.5 text-[var(--muted-foreground)]">100%</span>
+        <button id="zoomInBtn" class="px-2.5 py-1 rounded border border-[var(--border)] hover:bg-[var(--content)] transition">+</button>
+        <button id="resetBtn" class="px-2.5 py-1 rounded border border-[var(--border)] hover:bg-[var(--content)] transition">Reset</button>
+      </div>
+    </div>
+
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 overflow-auto">
+      <div class="diagram-paper rounded border border-gray-200 overflow-auto">
+        <svg id="umlSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 1290" class="w-full h-auto block select-none" style="min-width: 1050px; font-family: 'Segoe UI', Arial, sans-serif;">
+          <defs>
+            <marker id="arrowOpen" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+              <path d="M 1 2 L 10 6 L 1 10" fill="none" stroke="#333333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </marker>
+            <marker id="arrowDep" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+              <path d="M 1 2 L 10 6 L 1 10" fill="none" stroke="#6b7280" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+            </marker>
+          </defs>
+          <g id="packagesLayer"></g>
+          <g id="relationsLayer"></g>
+          <g id="classesLayer"></g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const packages = [
+      { name: "darijatranslator & config", x: 25, y: 18, w: 485, h: 195 },
+      { name: "controllers", x: 535, y: 18, w: 690, h: 195 },
+      { name: "config (initializer)", x: 1250, y: 18, w: 385, h: 195 },
+      { name: "services", x: 280, y: 245, w: 805, h: 225 },
+      { name: "repositories & entity", x: 1125, y: 245, w: 510, h: 420 },
+      { name: "security", x: 25, y: 505, w: 1060, h: 455 },
+      { name: "models (DTOs)", x: 25, y: 990, w: 1610, h: 270 }
+    ];
+
+    const classes = [
+      {
+        id: "DarijaTranslatorApplication",
+        x: 45, y: 55, w: 220,
+        stereotype: "«SpringBootApplication»",
+        name: "DarijaTranslatorApplication",
+        attrs: [],
+        methods: [{ text: "+ main(args: String[]): void", isStatic: true }]
+      },
+      {
+        id: "GeminiConfig",
+        x: 285, y: 55, w: 205,
+        stereotype: "«Configuration»",
+        name: "GeminiConfig",
+        attrs: ["- apiKey: String"],
+        methods: ["+ geminiClient(): Client"]
+      },
+      {
+        id: "GeminiController",
+        x: 555, y: 55, w: 315,
+        stereotype: "«RestController»",
+        name: "GeminiController",
+        attrs: ["- geminiService: GeminiService"],
+        methods: ["+ translate(req: RequestModel): ResponseEntity"]
+      },
+      {
+        id: "AuthController",
+        x: 895, y: 55, w: 310,
+        stereotype: "«RestController»",
+        name: "AuthController",
+        attrs: ["- authService: AuthService"],
+        methods: [
+          "+ login(req: AuthRequestModel): ResponseEntity",
+          "+ register(req: RegisterRequestModel): ResponseEntity"
+        ]
+      },
+      {
+        id: "DataInitializer",
+        x: 1270, y: 55, w: 345,
+        stereotype: "«Component»",
+        name: "DataInitializer",
+        attrs: [
+          { text: "- logger: Logger", isStatic: true },
+          "- userRepository: UserRepository",
+          "- passwordEncoder: PasswordEncoder"
+        ],
+        methods: [
+          "+ run(args: String...): void",
+          "- seedUserIfNotExists(u, p, r): void"
+        ]
+      },
+      {
+        id: "GeminiService",
+        x: 300, y: 280, w: 340,
+        stereotype: "«Service»",
+        name: "GeminiService",
+        attrs: [
+          "- geminiClient: Client",
+          "- model: String"
+        ],
+        methods: [
+          "+ translate(req: RequestModel): TranslationResponseModel",
+          "- callGeminiApi(text: String): String"
+        ]
+      },
+      {
+        id: "AuthService",
+        x: 675, y: 280, w: 390,
+        stereotype: "«Service»",
+        name: "AuthService",
+        attrs: [
+          "- authenticationManager: AuthenticationManager",
+          "- userRepository: UserRepository",
+          "- passwordEncoder: PasswordEncoder",
+          "- jwtUtils: JwtUtils"
+        ],
+        methods: [
+          "+ login(req: AuthRequestModel): AuthResponseModel",
+          "+ register(req: RegisterRequestModel): AuthResponseModel"
+        ]
+      },
+      {
+        id: "UserRepository",
+        x: 1150, y: 280, w: 325,
+        stereotype: "«Repository»",
+        name: "UserRepository",
+        attrs: [],
+        methods: [
+          "+ findByUsername(u: String): Optional<UserEntity>",
+          "+ existsByUsername(u: String): boolean"
+        ]
+      },
+      {
+        id: "UserEntity",
+        x: 1150, y: 415, w: 325,
+        stereotype: "«Entity»",
+        name: "UserEntity",
+        attrs: [
+          "- id: Long",
+          "- username: String",
+          "- password: String",
+          "- role: String",
+          "- createdAt: LocalDateTime"
+        ],
+        methods: [
+          "# onCreate(): void",
+          "+ getId() / setId(id: Long)",
+          "+ getUsername() / setUsername(u: String)",
+          "+ getPassword() / setPassword(p: String)",
+          "+ getRole() / setRole(r: String)",
+          "+ getCreatedAt() / setCreatedAt(d: LocalDateTime)"
+        ]
+      },
+      {
+        id: "SecurityConfig",
+        x: 45, y: 540, w: 375,
+        stereotype: "«Configuration»",
+        name: "SecurityConfig",
+        attrs: [
+          "- jwtAuthenticationFilter: JwtAuthenticationFilter",
+          "- unauthorizedHandler: JwtAuthenticationEntryPoint",
+          "- userDetailsService: CustomUserDetailsService",
+          "- passwordEncoder: PasswordEncoder"
+        ],
+        methods: [
+          "+ authenticationProvider(): DaoAuthenticationProvider",
+          "+ authenticationManager(): AuthenticationManager",
+          "+ securityFilterChain(http: HttpSecurity): SecurityFilterChain"
+        ]
+      },
+      {
+        id: "PasswordEncoderConfig",
+        x: 45, y: 785, w: 255,
+        stereotype: "«Configuration»",
+        name: "PasswordEncoderConfig",
+        attrs: [],
+        methods: ["+ passwordEncoder(): PasswordEncoder"]
+      },
+      {
+        id: "JwtAuthenticationEntryPoint",
+        x: 325, y: 785, w: 285,
+        stereotype: "«Component»",
+        name: "JwtAuthenticationEntryPoint",
+        attrs: ["- objectMapper: ObjectMapper"],
+        methods: ["+ commence(req, res, authEx): void"]
+      },
+      {
+        id: "JwtAuthenticationFilter",
+        x: 455, y: 540, w: 345,
+        stereotype: "«Component»",
+        name: "JwtAuthenticationFilter",
+        attrs: [
+          "- jwtUtils: JwtUtils",
+          "- userDetailsService: UserDetailsService",
+          "- authHeaderName: String",
+          "- authHeaderPrefix: String"
+        ],
+        methods: [
+          "# doFilterInternal(req, res, chain): void",
+          "- parseJwt(req: HttpServletRequest): String"
+        ]
+      },
+      {
+        id: "CustomUserDetailsService",
+        x: 835, y: 540, w: 230,
+        stereotype: "«Service»",
+        name: "CustomUserDetailsService",
+        attrs: ["- userRepository: UserRepository"],
+        methods: ["+ loadUserByUsername(u: String): UserDetails"]
+      },
+      {
+        id: "JwtUtils",
+        x: 755, y: 675, w: 310,
+        stereotype: "«Component»",
+        name: "JwtUtils",
+        attrs: [
+          "- jwtSecret: String",
+          "- jwtExpirationMs: long"
+        ],
+        methods: [
+          "- getSigningKey(): SecretKey",
+          "+ generateToken(u: String): String",
+          "+ generateToken(ud: UserDetails): String",
+          "+ generateToken(claims: Map, u: String): String",
+          "+ extractUsername(t: String): String",
+          "+ extractExpiration(t: String): Date",
+          "+ extractClaim(t: String, fn: Function): T",
+          "+ extractAllClaims(t: String): Claims",
+          "+ isTokenExpired(t: String): boolean",
+          "+ validateToken(t: String, ud: UserDetails): boolean",
+          "+ validateToken(t: String): boolean",
+          "+ getJwtExpirationMs(): long"
+        ]
+      },
+      {
+        id: "RequestModel",
+        x: 45, y: 1030, w: 215,
+        stereotype: "«DTO»",
+        name: "RequestModel",
+        attrs: ["- text: String"],
+        methods: [
+          "+ getText(): String",
+          "+ setText(text: String): void"
+        ]
+      },
+      {
+        id: "TranslationResponseModel",
+        x: 285, y: 1030, w: 265,
+        stereotype: "«DTO»",
+        name: "TranslationResponseModel",
+        attrs: [
+          "- originalText: String",
+          "- latinScript: String",
+          "- arabicScript: String",
+          "- rawOutput: String"
+        ],
+        methods: [
+          "+ getOriginalText() / setOriginalText()",
+          "+ getLatinScript() / setLatinScript()",
+          "+ getArabicScript() / setArabicScript()",
+          "+ getRawOutput() / setRawOutput()"
+        ]
+      },
+      {
+        id: "ResponseModel",
+        x: 575, y: 1030, w: 270,
+        stereotype: "«DTO»",
+        name: "ResponseModel<T>",
+        attrs: [
+          "- success: boolean",
+          "- message: String",
+          "- data: T",
+          "- timestamp: LocalDateTime"
+        ],
+        methods: [
+          { text: "+ success(data: T): ResponseModel<T>", isStatic: true },
+          { text: "+ success(msg, data): ResponseModel<T>", isStatic: true },
+          { text: "+ error(msg: String): ResponseModel<T>", isStatic: true },
+          "+ getters / setters"
+        ]
+      },
+      {
+        id: "AuthRequestModel",
+        x: 870, y: 1030, w: 220,
+        stereotype: "«DTO»",
+        name: "AuthRequestModel",
+        attrs: [
+          "- username: String",
+          "- password: String"
+        ],
+        methods: [
+          "+ getUsername() / setUsername()",
+          "+ getPassword() / setPassword()"
+        ]
+      },
+      {
+        id: "RegisterRequestModel",
+        x: 1115, y: 1030, w: 235,
+        stereotype: "«DTO»",
+        name: "RegisterRequestModel",
+        attrs: [
+          "- username: String",
+          "- password: String",
+          "- role: String"
+        ],
+        methods: [
+          "+ getUsername() / setUsername()",
+          "+ getPassword() / setPassword()",
+          "+ getRole() / setRole()"
+        ]
+      },
+      {
+        id: "AuthResponseModel",
+        x: 1375, y: 1030, w: 235,
+        stereotype: "«DTO»",
+        name: "AuthResponseModel",
+        attrs: [
+          "- token: String",
+          "- type: String",
+          "- username: String",
+          "- expiresInMs: long"
+        ],
+        methods: [
+          "+ getToken() / setToken()",
+          "+ getType() / setType()",
+          "+ getUsername() / setUsername()",
+          "+ getExpiresInMs() / setExpiresInMs()"
+        ]
+      }
+    ];
+
+    const relations = [
+      { from: "GeminiController", to: "GeminiService", type: "assoc", fromSide: "bottom", toSide: "top", viaY: 228 },
+      { from: "AuthController", to: "AuthService", type: "assoc", fromSide: "bottom", toSide: "top", viaY: 228 },
+      { from: "AuthService", to: "UserRepository", type: "assoc", fromSide: "right", toSide: "left" },
+      { from: "AuthService", to: "JwtUtils", type: "assoc", fromSide: "bottom", toSide: "top", viaY: 490 },
+      { from: "DataInitializer", to: "UserRepository", type: "assoc", fromSide: "bottom", toSide: "top", viaY: 228 },
+      { from: "CustomUserDetailsService", to: "UserRepository", type: "assoc", fromSide: "right", toSide: "left", viaX: 1105 },
+      { from: "JwtAuthenticationFilter", to: "JwtUtils", type: "assoc", fromSide: "bottom", toSide: "left", viaX: 690 },
+      { from: "JwtAuthenticationFilter", to: "CustomUserDetailsService", type: "assoc", fromSide: "right", toSide: "left" },
+      { from: "SecurityConfig", to: "JwtAuthenticationFilter", type: "assoc", fromSide: "right", toSide: "left" },
+      { from: "SecurityConfig", to: "JwtAuthenticationEntryPoint", type: "assoc", fromSide: "bottom", toSide: "top", viaY: 758 },
+      { from: "SecurityConfig", to: "CustomUserDetailsService", type: "assoc", fromSide: "top", toSide: "top", viaY: 515 },
+
+      { from: "GeminiService", to: "GeminiConfig", type: "dep", fromSide: "top", toSide: "bottom", viaY: 228 },
+      { from: "SecurityConfig", to: "PasswordEncoderConfig", type: "dep", fromSide: "bottom", toSide: "top" },
+      { from: "DataInitializer", to: "PasswordEncoderConfig", type: "dep", fromSide: "right", toSide: "left", viaX: 1640, viaY: 965 },
+      { from: "DataInitializer", to: "UserEntity", type: "dep", fromSide: "bottom", toSide: "right", viaX: 1545 },
+      { from: "UserRepository", to: "UserEntity", type: "dep", fromSide: "bottom", toSide: "top" },
+      { from: "CustomUserDetailsService", to: "UserEntity", type: "dep", fromSide: "right", toSide: "left", viaX: 1118 },
+      { from: "AuthService", to: "UserEntity", type: "dep", fromSide: "right", toSide: "left", viaX: 1105 },
+
+      { from: "GeminiController", to: "RequestModel", type: "dep", isDto: true, fromSide: "left", toSide: "top", viaX: 15, viaY: 970 },
+      { from: "GeminiController", to: "TranslationResponseModel", type: "dep", isDto: true, fromSide: "bottom", toSide: "top", viaX: 270, viaY: 222 },
+      { from: "GeminiController", to: "ResponseModel", type: "dep", isDto: true, fromSide: "bottom", toSide: "top", viaX: 658, viaY: 485 },
+
+      { from: "GeminiService", to: "RequestModel", type: "dep", isDto: true, fromSide: "left", toSide: "top", viaX: 268, viaY: 965 },
+      { from: "GeminiService", to: "TranslationResponseModel", type: "dep", isDto: true, fromSide: "bottom", toSide: "top", viaY: 485 },
+
+      { from: "AuthController", to: "AuthRequestModel", type: "dep", isDto: true, fromSide: "right", toSide: "top", viaX: 1515, viaY: 972 },
+      { from: "AuthController", to: "RegisterRequestModel", type: "dep", isDto: true, fromSide: "right", toSide: "top", viaX: 1528, viaY: 960 },
+      { from: "AuthController", to: "AuthResponseModel", type: "dep", isDto: true, fromSide: "right", toSide: "top", viaX: 1542, viaY: 948 },
+      { from: "AuthController", to: "ResponseModel", type: "dep", isDto: true, fromSide: "left", toSide: "top", viaX: 650, viaY: 495 },
+
+      { from: "AuthService", to: "AuthRequestModel", type: "dep", isDto: true, fromSide: "bottom", toSide: "top", viaX: 1095, viaY: 975 },
+      { from: "AuthService", to: "RegisterRequestModel", type: "dep", isDto: true, fromSide: "right", toSide: "top", viaX: 1495, viaY: 966 },
+      { from: "AuthService", to: "AuthResponseModel", type: "dep", isDto: true, fromSide: "right", toSide: "top", viaX: 1505, viaY: 954 },
+
+      { from: "JwtAuthenticationEntryPoint", to: "ResponseModel", type: "dep", isDto: true, fromSide: "bottom", toSide: "top", viaY: 952 }
+    ];
+
+    const svgNS = "http://www.w3.org/2000/svg";
+    const pkgLayer = document.getElementById("packagesLayer");
+    const relLayer = document.getElementById("relationsLayer");
+    const clsLayer = document.getElementById("classesLayer");
+    const boxMap = new Map();
+
+    packages.forEach(p => {
+      const g = document.createElementNS(svgNS, "g");
+      const tab = document.createElementNS(svgNS, "rect");
+      tab.setAttribute("x", p.x);
+      tab.setAttribute("y", p.y);
+      tab.setAttribute("width", Math.min(200, p.w * 0.45));
+      tab.setAttribute("height", 22);
+      tab.setAttribute("fill", "#f3f4f6");
+      tab.setAttribute("stroke", "#9ca3af");
+      tab.setAttribute("stroke-width", "1.2");
+
+      const tabText = document.createElementNS(svgNS, "text");
+      tabText.setAttribute("x", p.x + 8);
+      tabText.setAttribute("y", p.y + 15);
+      tabText.setAttribute("font-size", "12");
+      tabText.setAttribute("font-weight", "600");
+      tabText.setAttribute("fill", "#374151");
+      tabText.textContent = p.name;
+
+      const body = document.createElementNS(svgNS, "rect");
+      body.setAttribute("x", p.x);
+      body.setAttribute("y", p.y + 22);
+      body.setAttribute("width", p.w);
+      body.setAttribute("height", p.h - 22);
+      body.setAttribute("fill", "#ffffff");
+      body.setAttribute("fill-opacity", "0.45");
+      body.setAttribute("stroke", "#9ca3af");
+      body.setAttribute("stroke-width", "1.2");
+
+      g.append(tab, tabText, body);
+      pkgLayer.appendChild(g);
+    });
+
+    classes.forEach(c => {
+      const lineH = 16;
+      const headerH = c.stereotype ? 40 : 28;
+      const attrH = Math.max(18, c.attrs.length * lineH + 10);
+      const methH = Math.max(18, c.methods.length * lineH + 10);
+      const totalH = headerH + attrH + methH;
+
+      c.h = totalH;
+      c.cx = c.x + c.w / 2;
+      c.cy = c.y + totalH / 2;
+      boxMap.set(c.id, c);
+
+      const g = document.createElementNS(svgNS, "g");
+      g.setAttribute("class", "class-box");
+      g.dataset.id = c.id;
+
+      const rect = document.createElementNS(svgNS, "rect");
+      rect.setAttribute("class", "bg");
+      rect.setAttribute("x", c.x);
+      rect.setAttribute("y", c.y);
+      rect.setAttribute("width", c.w);
+      rect.setAttribute("height", totalH);
+      rect.setAttribute("fill", "#FFFCEB");
+      rect.setAttribute("stroke", "#333333");
+      rect.setAttribute("stroke-width", "1.4");
+      g.appendChild(rect);
+
+      if (c.stereotype) {
+        const st = document.createElementNS(svgNS, "text");
+        st.setAttribute("x", c.cx);
+        st.setAttribute("y", c.y + 15);
+        st.setAttribute("text-anchor", "middle");
+        st.setAttribute("font-size", "11");
+        st.setAttribute("fill", "#4b5563");
+        st.textContent = c.stereotype;
+        g.appendChild(st);
+      }
+
+      const title = document.createElementNS(svgNS, "text");
+      title.setAttribute("x", c.cx);
+      title.setAttribute("y", c.y + (c.stereotype ? 32 : 19));
+      title.setAttribute("text-anchor", "middle");
+      title.setAttribute("font-size", "13");
+      title.setAttribute("font-weight", "700");
+      title.setAttribute("fill", "#111827");
+      title.textContent = c.name;
+      g.appendChild(title);
+
+      const d1 = document.createElementNS(svgNS, "line");
+      d1.setAttribute("x1", c.x);
+      d1.setAttribute("y1", c.y + headerH);
+      d1.setAttribute("x2", c.x + c.w);
+      d1.setAttribute("y2", c.y + headerH);
+      d1.setAttribute("stroke", "#333333");
+      d1.setAttribute("stroke-width", "1.1");
+      g.appendChild(d1);
+
+      c.attrs.forEach((a, idx) => {
+        const item = typeof a === "string" ? { text: a, isStatic: false } : a;
+        const t = document.createElementNS(svgNS, "text");
+        t.setAttribute("x", c.x + 8);
+        t.setAttribute("y", c.y + headerH + 15 + idx * lineH);
+        t.setAttribute("font-size", "12");
+        t.setAttribute("fill", "#1f2937");
+        if (item.isStatic) t.setAttribute("text-decoration", "underline");
+        t.textContent = item.text;
+        g.appendChild(t);
+      });
+
+      const d2 = document.createElementNS(svgNS, "line");
+      d2.setAttribute("x1", c.x);
+      d2.setAttribute("y1", c.y + headerH + attrH);
+      d2.setAttribute("x2", c.x + c.w);
+      d2.setAttribute("y2", c.y + headerH + attrH);
+      d2.setAttribute("stroke", "#333333");
+      d2.setAttribute("stroke-width", "1.1");
+      g.appendChild(d2);
+
+      c.methods.forEach((m, idx) => {
+        const item = typeof m === "string" ? { text: m, isStatic: false } : m;
+        const t = document.createElementNS(svgNS, "text");
+        t.setAttribute("x", c.x + 8);
+        t.setAttribute("y", c.y + headerH + attrH + 15 + idx * lineH);
+        t.setAttribute("font-size", "12");
+        t.setAttribute("fill", "#1f2937");
+        if (item.isStatic) t.setAttribute("text-decoration", "underline");
+        t.textContent = item.text;
+        g.appendChild(t);
+      });
+
+      clsLayer.appendChild(g);
+    });
+
+    const portBuckets = new Map();
+    function registerPort(boxId, side, relIdx) {
+      const key = `${boxId}:${side}`;
+      if (!portBuckets.has(key)) portBuckets.set(key, []);
+      portBuckets.get(key).push(relIdx);
+    }
+
+    relations.forEach((r, idx) => {
+      registerPort(r.from, r.fromSide, idx);
+      registerPort(r.to, r.toSide, idx);
+    });
+
+    function getPortCoord(boxId, side, relIdx) {
+      const box = boxMap.get(boxId);
+      const list = portBuckets.get(`${boxId}:${side}`) || [relIdx];
+      const pos = list.indexOf(relIdx);
+      const count = list.length;
+      const frac = (pos + 1) / (count + 1);
+
+      if (side === "top") return { x: box.x + box.w * frac, y: box.y };
+      if (side === "bottom") return { x: box.x + box.w * frac, y: box.y + box.h };
+      if (side === "left") return { x: box.x, y: box.y + box.h * frac };
+      return { x: box.x + box.w, y: box.y + box.h * frac };
+    }
+
+    function buildOrthogonalPath(p1, p2, r) {
+      const pts = [p1];
+      const fs = r.fromSide;
+      const ts = r.toSide;
+
+      if (r.viaX !== undefined && r.viaY !== undefined) {
+        if (fs === "left" || fs === "right") {
+          pts.push({ x: r.viaX, y: p1.y });
+          pts.push({ x: r.viaX, y: r.viaY });
+          if (ts === "top" || ts === "bottom") {
+            pts.push({ x: p2.x, y: r.viaY });
+          } else {
+            pts.push({ x: p2.x, y: p2.y });
+          }
+        } else {
+          pts.push({ x: p1.x, y: r.viaY });
+          pts.push({ x: r.viaX, y: r.viaY });
+          if (ts === "top" || ts === "bottom") {
+            pts.push({ x: r.viaX, y: r.viaY });
+            pts.push({ x: p2.x, y: r.viaY });
+          } else {
+            pts.push({ x: r.viaX, y: p2.y });
+          }
+        }
+      } else if ((fs === "bottom" || fs === "top") && (ts === "top" || ts === "bottom")) {
+        const midY = r.viaY !== undefined ? r.viaY : (p1.y + p2.y) / 2;
+        if (Math.abs(p1.x - p2.x) > 2) {
+          pts.push({ x: p1.x, y: midY });
+          pts.push({ x: p2.x, y: midY });
+        }
+      } else if ((fs === "left" || fs === "right") && (ts === "left" || ts === "right")) {
+        const midX = r.viaX !== undefined ? r.viaX : (p1.x + p2.x) / 2;
+        if (Math.abs(p1.y - p2.y) > 2) {
+          pts.push({ x: midX, y: p1.y });
+          pts.push({ x: midX, y: p2.y });
+        }
+      } else if ((fs === "bottom" || fs === "top") && (ts === "left" || ts === "right")) {
+        if (r.viaX !== undefined) {
+          const midY = r.viaY !== undefined ? r.viaY : p1.y + (fs === "bottom" ? 20 : -20);
+          pts.push({ x: p1.x, y: midY });
+          pts.push({ x: r.viaX, y: midY });
+          pts.push({ x: r.viaX, y: p2.y });
+        } else {
+          pts.push({ x: p1.x, y: p2.y });
+        }
+      } else if ((fs === "left" || fs === "right") && (ts === "top" || ts === "bottom")) {
+        if (r.viaY !== undefined) {
+          const midX = r.viaX !== undefined ? r.viaX : p1.x + (fs === "right" ? 20 : -20);
+          pts.push({ x: midX, y: p1.y });
+          pts.push({ x: midX, y: r.viaY });
+          pts.push({ x: p2.x, y: r.viaY });
+        } else {
+          pts.push({ x: p2.x, y: p1.y });
+        }
+      }
+
+      pts.push(p2);
+      return pts.map((pt, i) => `${i === 0 ? "M" : "L"} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`).join(" ");
+    }
+
+    relations.forEach((r, idx) => {
+      if (!boxMap.has(r.from) || !boxMap.has(r.to)) return;
+      const p1 = getPortCoord(r.from, r.fromSide, idx);
+      const p2 = getPortCoord(r.to, r.toSide, idx);
+
+      const g = document.createElementNS(svgNS, "g");
+      g.setAttribute("class", "rel-group" + (r.isDto ? " dto-rel" : ""));
+      g.dataset.rel = `${r.from} ${r.to}`;
+
+      const path = document.createElementNS(svgNS, "path");
+      path.setAttribute("d", buildOrthogonalPath(p1, p2, r));
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", r.type === "assoc" ? "#333333" : "#6b7280");
+      path.setAttribute("stroke-width", r.type === "assoc" ? "1.4" : "1.15");
+      if (r.type === "dep") {
+        path.setAttribute("stroke-dasharray", "5,4");
+        path.setAttribute("marker-end", "url(#arrowDep)");
+      } else {
+        path.setAttribute("marker-end", "url(#arrowOpen)");
+      }
+      g.appendChild(path);
+      relLayer.appendChild(g);
+    });
+
+    const svg = document.getElementById("umlSvg");
+    const zoomLabel = document.getElementById("zoomLabel");
+    let scale = 1;
+    let packagesVisible = true;
+    let dtoVisible = true;
+
+    function updateZoom() {
+      svg.style.width = `${scale * 100}%`;
+      zoomLabel.textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    document.getElementById("zoomInBtn").addEventListener("click", () => {
+      scale = Math.min(2, +(scale + 0.15).toFixed(2));
+      updateZoom();
+    });
+    document.getElementById("zoomOutBtn").addEventListener("click", () => {
+      scale = Math.max(0.6, +(scale - 0.15).toFixed(2));
+      updateZoom();
+    });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      scale = 1;
+      updateZoom();
+      clearHighlight();
+    });
+
+    const togglePkgBtn = document.getElementById("togglePackagesBtn");
+    togglePkgBtn.addEventListener("click", () => {
+      packagesVisible = !packagesVisible;
+      pkgLayer.style.display = packagesVisible ? "inline" : "none";
+      togglePkgBtn.textContent = packagesVisible ? "Hide Packages" : "Show Packages";
+    });
+
+    const toggleDtoBtn = document.getElementById("toggleDtoBtn");
+    toggleDtoBtn.addEventListener("click", () => {
+      dtoVisible = !dtoVisible;
+      document.querySelectorAll(".dto-rel").forEach(el => {
+        el.style.display = dtoVisible ? "inline" : "none";
+      });
+      toggleDtoBtn.textContent = dtoVisible ? "Hide DTO Links" : "Show DTO Links";
+    });
+
+    let activeId = null;
+    const classEls = document.querySelectorAll(".class-box");
+    const relEls = document.querySelectorAll(".rel-group");
+
+    function clearHighlight() {
+      activeId = null;
+      classEls.forEach(c => c.classList.remove("dimmed"));
+      relEls.forEach(r => r.classList.remove("dimmed"));
+    }
+
+    function highlightClass(id) {
+      if (activeId === id) {
+        clearHighlight();
+        return;
+      }
+      activeId = id;
+      const connected = new Set([id]);
+      relEls.forEach(r => {
+        if (r.style.display === "none") return;
+        const pair = r.dataset.rel.split(" ");
+        if (pair.includes(id)) {
+          r.classList.remove("dimmed");
+          pair.forEach(p => connected.add(p));
+        } else {
+          r.classList.add("dimmed");
+        }
+      });
+      classEls.forEach(c => {
+        if (connected.has(c.dataset.id)) {
+          c.classList.remove("dimmed");
+        } else {
+          c.classList.add("dimmed");
+        }
+      });
+    }
+
+    classEls.forEach(c => {
+      c.addEventListener("click", e => {
+        e.stopPropagation();
+        highlightClass(c.dataset.id);
+      });
+    });
+
+    svg.addEventListener("click", clearHighlight);
+  </script>
+</body>
+</html>

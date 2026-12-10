@@ -1,0 +1,6 @@
+[submodule "darija-translator-extension"]
+	path = darija-translator-extension
+	url = https://github.com/AdnanCodes1/darija-translator-extension.git
+[submodule "darija-translator-ai-backend"]
+	path = darija-translator-ai-backend
+	url = https://github.com/AdnanCodes1/darija-translator-ai-backend.git
